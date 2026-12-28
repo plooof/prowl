@@ -1,65 +1,69 @@
 # prowl
 
-**Prowl** is an uncompromising, local-first scouting and pit management web application built for the **First Robotics Competition (FRC)**. Designed to operate flawlessly in network-banned, low-connectivity stadium environments, Prowl uses a fully decentralized architecture to collect data in the stands and compile it instantly in the pits—all without requiring an internet connection.
+**Prowl** is an uncompromising, local-first scouting and pit management web application built for the **First Robotics Competition (FRC)**. Designed to operate flawlessly in network-banned, low-connectivity stadium environments, Prowl collects data in the stands and passes it to a lead by QR code, all without requiring an internet connection. The lead's device uploads it to the server once it is back online.
 
 ## 🚀 Key Features
 
-*   **100% Offline-First (PWA):** Installable on any iOS, Android, Windows, Mac, or ChromeOS device. Runs entirely out of the local browser cache.
-*   **QR Data Pipeline:** Compresses robust JSON match metrics into highly dense QR codes to sync data from the stands to the pit manager without cell service.
-*   **Dexie.js Local Storage:** Backed by IndexedDB for high-speed, persistent data storage right on the scout's hardware.
-*   **Dual-Purpose Interface:** Built-in modular systems for both match scouting tracks and pit mechanic checklists.
+*   **Offline app (PWA):** Open it once with a connection and it works without one from then on. It can be added to the home screen on phones, tablets and laptops.
+*   **Live match scouting:** One scout follows one robot. Four large buttons, one in each corner, so most taps need no looking down. The screen moves from auto to teleop to notes with the match clock.
+*   **QR relay:** Scouts show a code, a lead scans it, and the lead's device uploads when it next has a connection. Scanning or uploading twice is harmless.
+*   **Games are data:** Everything that changes each season is in one file. Crescendo (2024) is included for testing.
 
 ## 🛠️ Tech Stack
 
-*   **Framework:** React 18+ via [Vite][1] (TypeScript template)
-*   **PWA Wrapper:** `vite-plugin-pwa`
-*   **Database:** [Dexie.js][2] (IndexedDB wrapper)
-*   **Compression:** `lz-string` (For ultra-dense QR payloads)
-*   **QR Engines:** `qrcode.react` (Generator) & `html5-qrcode` (Scanner)
+*   **App:** React and TypeScript via [Vite][1], with `vite-plugin-pwa`
+*   **Device storage:** [Dexie.js][2] (IndexedDB)
+*   **QR codes:** `qrcode.react` to show, `html5-qrcode` to scan
+*   **Server:** [Hono][5] on Node, storing to one SQLite file
 
 ## 📦 Getting Started
 
-### Prerequisites
+You need [Node.js][3] 22.18 or newer.
 
-Ensure you have [Node.js][3] installed (v18 or higher recommended).
-
-### Installation
-
-1. Clone the repository:
 ```bash
 git clone https://github.com/plooof/prowl.git
 cd prowl
-```
-
-2. Install dependencies:
-```bash
 npm install
+cp .env.example .env   # then choose a team key
 ```
 
-3. Run the development server locally:
+Run these in two terminals while developing:
+
 ```bash
+npm run dev:server
 npm run dev
 ```
 
-4. Build the offline production static assets:
+Check a change with `npm test`, `npm run lint` and `npm run build`.
+
+### Running it for real
+
 ```bash
 npm run build
+npm start
 ```
+
+This serves the app and its API together on port 8787. Put it behind HTTPS: browsers only allow the camera and offline use on `https://` addresses and `localhost`. Keep the database file (`data/prowl.db`) on storage that survives restarts, and back it up.
+
+Leads enter the team key once under Settings. Scouts don't need it.
 
 ## 🗜️ The Data Workflow
 
 ```
-[ Stand Scouts: Phones/Tablets ] 
-      │ 
-      ├──> Saves data locally to IndexedDB (via Dexie.js)
-      └──> Generates Compressed QR Code on screen via lz-string
-            │
-            ▼
-[ Pit Manager: Laptop/Tablet ]
-      │
-      └──> Scans phone QR code using built-in webcam or hardware scanner
-      └──> Decompresses payload and populates Master Database
+Scout's phone                 Lead's phone or laptop            Server
+saves every tap   ── QR ──>   saves scanned reports  ── HTTPS ──>  keeps the newest
+in IndexedDB                  and waits for a connection          revision of each report
 ```
+
+A code holds whole reports in a compact binary form, written as Base45. QR codes store those characters far more tightly than Base64. A long list is split over several codes that can be scanned in any order. The format is described in `shared/packet.ts`.
+
+## 🎮 Adding a Game
+
+1. Copy `shared/games/crescendo.ts` and change the phases, buttons, points and quick notes.
+2. Add it to the list in `shared/games/index.ts` and make it `currentGame`.
+3. Update the devices and the server before the event.
+
+Once a game has been used at an event, don't edit its fields or tags. Add a copy with a higher `revision` instead, because codes store values by position.
 
 ## 📄 License
 
@@ -69,3 +73,4 @@ This project is licensed under the **MIT License** — see the [LICENSE][4] file
 [2]:	https://dexie.org/
 [3]:	https://nodejs.org/
 [4]:	LICENSE
+[5]:	https://hono.dev/
