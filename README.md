@@ -73,6 +73,7 @@ A code holds whole reports in a compact binary form, written as Base45. QR codes
 ## 🎮 Adding a Game
 
 1. Copy `shared/games/crescendo.ts` and change the phases, buttons, points and quick notes.
+   The field map is optional: leave out `map` and every `spot` until someone has drawn it.
 2. Add it to the list in `shared/games/index.ts` and make it `currentGame`.
 3. Update the devices and the server before the event.
 

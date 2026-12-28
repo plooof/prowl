@@ -5,6 +5,7 @@ import { Stepper } from '../components/Stepper.tsx'
 import { currentGame } from '../../shared/games/index.ts'
 import { eventPattern, limits, stations, teamPattern } from '../../shared/report.ts'
 import type { MatchReport } from '../../shared/report.ts'
+import { saveSettings } from '../lib/db.ts'
 import type { Settings } from '../lib/db.ts'
 
 type MatchSetup = Pick<
@@ -16,6 +17,16 @@ const levels = [
   { value: 'practice', label: 'Practice' },
   { value: 'qual', label: 'Qualification' },
   { value: 'playoff', label: 'Playoff' },
+] as const
+
+const layouts = [
+  { value: 'grid', label: 'Big buttons' },
+  { value: 'field', label: 'On the field' },
+] as const
+
+const sides = [
+  { value: 'left', label: 'Blue on my left' },
+  { value: 'right', label: 'Blue on my right' },
 ] as const
 
 interface Props {
@@ -121,6 +132,26 @@ export function Setup({ settings, savedTeam, toHandOver, showCodes, start }: Pro
           onChange={(matchLevel) => change({ matchLevel })}
         />
       </div>
+
+      {currentGame.map && (
+        <div className="field layout">
+          <span>Scoring buttons</span>
+          <Segmented
+            label="Scoring buttons"
+            options={layouts}
+            value={settings.layout}
+            onChange={(layout) => void saveSettings({ layout })}
+          />
+          {settings.layout === 'field' && (
+            <Segmented
+              label="Where you sit"
+              options={sides}
+              value={settings.blueSide}
+              onChange={(blueSide) => void saveSettings({ blueSide })}
+            />
+          )}
+        </div>
+      )}
 
       {showWho ? (
         <div className="who-fields">

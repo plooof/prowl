@@ -5,7 +5,8 @@
  *
  * QR codes store values by position, not by name. Once a definition has been
  * used at an event, don't reorder, add or remove `fields`, `options` or `tags`:
- * copy it with a higher `revision` and register both in ./index.ts.
+ * copy it with a higher `revision` and register both in ./index.ts. Labels,
+ * colours and the map can change freely.
  */
 export interface GameDefinition {
   season: number
@@ -16,6 +17,30 @@ export interface GameDefinition {
   fields: Field[]
   /** One-tap notes shown after the match. */
   tags: Tag[]
+  /** Leave out until someone has drawn the field. Scouts then only get the grid. */
+  map?: FieldMap
+}
+
+/**
+ * One alliance's half of the field from above, drawn for the blue alliance with
+ * its wall on the left. The app mirrors it for red and for the scout's seat, and
+ * stretches it to fill the screen.
+ */
+export interface FieldMap {
+  /** Units used by `shapes`. Meters are easiest. */
+  width: number
+  height: number
+  shapes: { path: string; look: 'solid' | 'line' | 'alliance' }[]
+}
+
+/** Where a button sits on the map, in percent of the map's width and height. */
+export interface Spot {
+  /** The phase the button shows in. Needed for fields whose own phase is 'after'. */
+  phase: string
+  x: number
+  y: number
+  width: number
+  height: number
 }
 
 export interface Phase {
@@ -34,6 +59,7 @@ interface FieldBase {
   label: string
   /** A phase id, or 'after' for things filled in once the match is over. */
   phase: string
+  spot?: Spot
 }
 
 export interface CounterField extends FieldBase {

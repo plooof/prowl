@@ -58,7 +58,15 @@ function App() {
     setDraft((current) => (current ? change(current) : current))
 
   if (draft?.stage === 'live') {
-    return <Live draft={draft} update={updateDraft} discard={() => setDraft(null)} />
+    return (
+      <Live
+        draft={draft}
+        layout={settings.layout}
+        blueSide={settings.blueSide}
+        update={updateDraft}
+        discard={() => setDraft(null)}
+      />
+    )
   }
 
   if (draft) {

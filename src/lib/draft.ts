@@ -70,19 +70,23 @@ export function setValue(draft: Draft, field: Field, value: number): Draft {
   }
 }
 
-/** A press on the live screen: counters go up by one, toggles flip. */
+/** Counters move by one. Toggles and choices go round their options. */
+function step(draft: Draft, field: Field, by: 1 | -1): Draft {
+  const next = (draft.report.values[field.id] ?? 0) + by
+  if (field.kind === 'counter') return setValue(draft, field, next)
+  const count = maxValue(field) + 1
+  return setValue(draft, field, (next + count) % count)
+}
+
+/** A press on the live screen. */
 export function tap(draft: Draft, field: Field): Draft {
-  const value = draft.report.values[field.id] ?? 0
-  const next = setValue(draft, field, field.kind === 'toggle' ? 1 - value : value + 1)
-  return { ...next, taps: [...draft.taps, field.id] }
+  return { ...step(draft, field, 1), taps: [...draft.taps, field.id] }
 }
 
 export function undo(draft: Draft): Draft {
   const field = gameOf(draft.report).fields.find((f) => f.id === draft.taps.at(-1))
   if (!field) return draft
-  const value = draft.report.values[field.id] ?? 0
-  const next = setValue(draft, field, field.kind === 'toggle' ? 1 - value : value - 1)
-  return { ...next, taps: draft.taps.slice(0, -1) }
+  return { ...step(draft, field, -1), taps: draft.taps.slice(0, -1) }
 }
 
 export function nextPhase(draft: Draft, now: number): Draft {

@@ -34,3 +34,21 @@ it.each([
 ])('refuses a bad %s', (key, value) => {
   expect(parseReport({ ...makeReport(), [key]: value }).ok).toBe(false)
 })
+
+it('keeps field buttons on the map and apart from each other', () => {
+  for (const phase of currentGame.phases) {
+    const spots = currentGame.fields.flatMap((f) => (f.spot?.phase === phase.id ? [f.spot] : []))
+    // Everything on the plain grid has to be reachable on the map as well.
+    const live = currentGame.fields.filter((f) => f.phase === phase.id)
+    expect(live.every((f) => f.spot?.phase === phase.id)).toBe(true)
+    for (const [i, a] of spots.entries()) {
+      expect(Math.min(a.x, a.y)).toBeGreaterThanOrEqual(0)
+      expect(Math.max(a.x + a.width, a.y + a.height)).toBeLessThanOrEqual(100)
+      for (const b of spots.slice(i + 1)) {
+        const apart =
+          a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y
+        expect(apart).toBe(true)
+      }
+    }
+  }
+})

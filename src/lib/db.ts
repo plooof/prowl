@@ -21,6 +21,9 @@ export interface Settings {
   matchLevel: MatchLevel
   matchNumber: number
   teamKey: string
+  layout: 'grid' | 'field'
+  /** Which side of the field the blue alliance is on, from the scout's seat. */
+  blueSide: 'left' | 'right'
 }
 
 export const defaultSettings: Settings = {
@@ -30,6 +33,8 @@ export const defaultSettings: Settings = {
   matchLevel: 'qual',
   matchNumber: 1,
   teamKey: '',
+  layout: 'grid',
+  blueSide: 'left',
 }
 
 export const db = new Dexie('prowl') as Dexie & {

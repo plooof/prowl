@@ -1,19 +1,22 @@
 import { useEffect, useEffectEvent, useState } from 'react'
+import { FieldMapArt } from '../components/FieldMapArt.tsx'
 import type { Field } from '../../shared/games/index.ts'
 import { matchName } from '../../shared/report.ts'
 import { buzz, useWakeLock } from '../lib/device.ts'
 import { followClock, gameOf, nextPhase, tap, undo } from '../lib/draft.ts'
 import type { Draft } from '../lib/draft.ts'
+import type { Settings } from '../lib/db.ts'
+import { mirrorFor, spotStyle } from '../lib/map.ts'
 
 interface Props {
   draft: Draft
+  layout: Settings['layout']
+  blueSide: Settings['blueSide']
   update: (change: (draft: Draft) => Draft) => void
   discard: () => void
 }
 
-type LiveField = Extract<Field, { kind: 'counter' | 'toggle' }>
-
-export function Live({ draft, update, discard }: Props) {
+export function Live({ draft, layout, blueSide, update, discard }: Props) {
   useWakeLock()
   const [now, setNow] = useState(() => Date.now())
   const [confirmDiscard, setConfirmDiscard] = useState(false)
@@ -22,8 +25,10 @@ export function Live({ draft, update, discard }: Props) {
   const game = gameOf(report)
   const phase = game.phases[draft.phaseIndex]
   const following = game.phases[draft.phaseIndex + 1]
-  const fields = game.fields.filter(
-    (field): field is LiveField => field.phase === phase.id && field.kind !== 'choice',
+  const map = layout === 'field' ? game.map : undefined
+  const mirror = mirrorFor(report.station, blueSide)
+  const fields = game.fields.filter((field) =>
+    map ? field.spot?.phase === phase.id : field.phase === phase.id && field.kind !== 'choice',
   )
   const last = game.fields.find((field) => field.id === draft.taps.at(-1))
 
@@ -40,8 +45,8 @@ export function Live({ draft, update, discard }: Props) {
     if (draft.phaseIndex > 0) buzz(350)
   }, [draft.phaseIndex])
 
-  const press = (field: LiveField) => {
-    buzz(field.points > 0 ? 40 : [20, 50, 20])
+  const press = (field: Field) => {
+    buzz(field.kind !== 'choice' && field.points === 0 ? [20, 50, 20] : 40)
     update((current) => tap(current, field))
   }
   const undoLast = () => {
@@ -85,14 +90,19 @@ export function Live({ draft, update, discard }: Props) {
         </div>
       </header>
 
-      <div className="pads" data-count={fields.length > 4 ? 'many' : undefined}>
+      <div
+        className={map ? 'pads on-field' : 'pads'}
+        data-count={fields.length > 4 ? 'many' : undefined}
+      >
+        {map && <FieldMapArt map={map} mirror={mirror} alliance={report.station.startsWith('red') ? 'red' : 'blue'} />}
         {fields.map((field, i) => {
           const value = report.values[field.id] ?? 0
           return (
             <button
               key={field.id}
               type="button"
-              className={`pad ${field.tone}`}
+              className={`pad ${field.kind === 'choice' ? 'outline' : field.tone}`}
+              style={map && field.spot && spotStyle(field.spot, mirror)}
               aria-pressed={field.kind === 'toggle' ? value === 1 : undefined}
               // Counting on press instead of release keeps taps where a thumb slides.
               onPointerDown={(e) => {
@@ -105,8 +115,10 @@ export function Live({ draft, update, discard }: Props) {
             >
               <kbd aria-hidden="true">{i + 1}</kbd>
               <span className="pad-label">{field.label}</span>
-              <span className="pad-value">
-                {field.kind === 'toggle' ? (value ? 'Yes' : 'No') : value}
+              <span className={field.kind === 'choice' ? 'pad-choice' : 'pad-value'}>
+                {field.kind === 'choice' && field.options[value].label}
+                {field.kind === 'toggle' && (value ? 'Yes' : 'No')}
+                {field.kind === 'counter' && value}
               </span>
             </button>
           )

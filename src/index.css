@@ -406,6 +406,73 @@ header.blue {
   font-variant-numeric: tabular-nums;
 }
 
+/* Buttons placed on a drawing of the field, stretched to fill the screen. */
+.pads.on-field {
+  position: relative;
+  display: block;
+  margin: 0.5rem;
+  padding: 0;
+}
+
+.field-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 3px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--alliance) 9%, var(--card));
+}
+
+.field-art path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 4px;
+  stroke: color-mix(in srgb, var(--alliance) 30%, var(--line));
+  fill: none;
+}
+
+.field-art .solid {
+  fill: var(--line);
+}
+
+.field-art .alliance {
+  stroke: var(--alliance);
+  fill: color-mix(in srgb, var(--alliance) 35%, transparent);
+}
+
+.field-art.red {
+  --alliance: var(--red);
+}
+
+.field-art.blue {
+  --alliance: var(--blue);
+}
+
+.on-field .pad {
+  position: absolute;
+  min-height: 0;
+  box-shadow: 0 0 0 4px var(--card);
+}
+
+.on-field .pad[aria-pressed='true'] {
+  box-shadow: 0 0 0 4px var(--card), inset 0 0 0 6px var(--paper), inset 0 0 0 10px currentColor;
+}
+
+/* Lets the drawing under it show through. */
+.on-field .pad.outline {
+  border: 4px solid var(--ink);
+  background: transparent;
+  box-shadow: none;
+}
+
+.on-field .pad-value {
+  font-size: clamp(2.5rem, 10vmin, 6rem);
+}
+
+.pad-choice {
+  font: 600 clamp(1.25rem, 4vmin, 2.25rem) / 1.1 var(--display);
+}
+
 .pad:active {
   filter: brightness(0.8);
 }
@@ -722,7 +789,7 @@ summary {
   }
 
   .setup > .team {
-    grid-row: span 2;
+    grid-row: 2;
   }
 
   .team input {
@@ -764,6 +831,13 @@ summary {
 @media (orientation: landscape) {
   .pads[data-count='many'] {
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (orientation: landscape) {
+  .on-field .pad {
+    flex-direction: row;
+    gap: 1rem;
   }
 }
 
