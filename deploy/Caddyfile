@@ -1,0 +1,4 @@
+{$PROWL_DOMAIN} {
+	encode
+	reverse_proxy prowl:8787
+}
