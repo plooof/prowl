@@ -594,13 +594,20 @@ summary {
 /* Reports and settings */
 
 .reports,
-.settings {
+.settings,
+.settings > * {
   display: grid;
   gap: 1.25rem;
 }
 
 .settings {
+  gap: 2.5rem;
   max-width: 34rem;
+}
+
+.settings .link {
+  justify-self: start;
+  padding: 0;
 }
 
 .actions {

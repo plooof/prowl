@@ -24,7 +24,6 @@ You need [Node.js][3] 22.18 or newer.
 git clone https://github.com/plooof/prowl.git
 cd prowl
 npm install
-cp .env.example .env   # then choose a team key
 ```
 
 Run these in two terminals while developing:
@@ -45,7 +44,21 @@ npm start
 
 This serves the app and its API together on port 8787. Put it behind HTTPS: browsers only allow the camera and offline use on `https://` addresses and `localhost`. Keep the database file (`data/prowl.db`) on storage that survives restarts, and back it up.
 
-Leads enter the team key once under Settings. Scouts don't need it.
+On a machine with Docker, `deploy/` runs prowl with free, automatic HTTPS from [Caddy][6]. You need a domain name that points at the machine, with ports 80 and 443 reachable from the internet.
+
+```bash
+cd deploy
+cp .env.example .env   # then set your domain
+docker compose up -d --build
+```
+
+If the server already has a web server on those ports, run `docker compose up -d --build prowl` instead and forward your domain to `127.0.0.1:8787`.
+
+### Teams
+
+Any number of teams can share one server. A lead opens Settings and chooses "Set up a new team" to get a team key. Everything a team uploads is only visible with its own key, so share it with other leads and nobody else. Scouts don't need it. The server keeps only a hash, so a key can't be looked up later, but any lead's device can show it.
+
+Set `PROWL_SIGNUP=off` once every team you expect has a key, to stop new teams from joining.
 
 ## 🗜️ The Data Workflow
 
@@ -74,3 +87,4 @@ This project is licensed under the **MIT License** — see the [LICENSE][4] file
 [3]:	https://nodejs.org/
 [4]:	LICENSE
 [5]:	https://hono.dev/
+[6]:	https://caddyserver.com/
